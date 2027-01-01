@@ -1,154 +1,90 @@
-import { Playfair_Display, Diplomata_SC } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import Loader from "@/components/layout/Loader";
-import { LenisProvider } from "@/lib/lenis";
+import Scroll from "@/components/layout/Scroll";
+import Schnellleiste from "@/components/layout/Schnellleiste";
+import { haus, SITE_URL } from "@/lib/haus";
 
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-playfair',
-});
-
-const diplomata = Diplomata_SC({
-  weight: '400',
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-diplomata',
-});
-
-const SITE_URL = "https://gasthauszurboerse.de";
-const OG_IMAGE = "/images/hero/hero-restaurant-innen-celle.webp";
+const serif = localFont({ src: "./fonts/young-serif.woff2", weight: "400", display: "swap", variable: "--font-haus" });
+const sans = localFont({ src: "./fonts/atkinson.woff2", weight: "200 800", display: "swap", variable: "--font-lesen" });
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Gasthaus zur Börse Celle | Restaurant & Gästehaus in Celle",
+    default: "Gasthaus zur Börse Celle | Restaurant & Gästehaus",
     template: "%s | Gasthaus zur Börse Celle",
   },
   description:
-    "Gasthaus zur Börse in Celle, Niedersachsen — traditionelle deutsche Küche, gemütliches Gästehaus mit 5 Zimmern und herzliche Gastfreundschaft mitten in Celle.",
-  keywords: [
-    "Gasthaus zur Börse",
-    "Restaurant Celle",
-    "Gästehaus Celle",
-    "Übernachten Celle",
-    "Deutsche Küche Celle",
-    "Hannoversche Heerstraße Celle",
-    "Niedersachsen Restaurant",
-  ],
+    "Gasthaus zur Börse in Celle: deutsche Küche, Fleisch vom Grill, saisonale Gerichte und fünf Gästezimmer an der Hannoverschen Heerstraße.",
   authors: [{ name: "Gasthaus zur Börse" }],
-  alternates: {
-    canonical: SITE_URL,
-  },
   openGraph: {
     type: "website",
     locale: "de_DE",
-    url: SITE_URL,
+    url: "/",
     siteName: "Gasthaus zur Börse Celle",
-    title: "Gasthaus zur Börse Celle | Restaurant & Gästehaus in Celle",
-    description:
-      "Traditionelle deutsche Küche, gemütliches Gästehaus mit 5 Zimmern und herzliche Gastfreundschaft mitten in Celle, Niedersachsen.",
-    images: [
-      {
-        url: OG_IMAGE,
-        width: 1200,
-        height: 800,
-        alt: "Gasthaus zur Börse Celle",
-      },
+    title: "Gasthaus zur Börse Celle | Restaurant & Gästehaus",
+    description: "Deutsche Küche, Fleisch vom Grill und fünf Gästezimmer in Celle.",
+  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
+};
+
+export const viewport = { themeColor: "#efd27a" };
+
+const adresse = {
+  "@type": "PostalAddress",
+  streetAddress: haus.strasse,
+  addressLocality: "Celle",
+  postalCode: "29227",
+  addressRegion: "Niedersachsen",
+  addressCountry: "DE",
+};
+const gemeinsam = {
+  url: SITE_URL,
+  telephone: "+49 5141 9937973",
+  email: haus.email,
+  address: adresse,
+  geo: { "@type": "GeoCoordinates", latitude: 52.599336, longitude: 10.069346 },
+  sameAs: [haus.instagram],
+};
+
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    name: "Gasthaus zur Börse",
+    image: `${SITE_URL}/images/welcome/welcome-gasthaus-aussen-celle.webp`,
+    servesCuisine: ["Deutsch", "Grill"],
+    priceRange: "€€",
+    hasMenu: `${SITE_URL}/speisekarte`,
+    acceptsReservations: true,
+    openingHoursSpecification: [
+      { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "11:00", closes: "22:00" },
+      { "@type": "OpeningHoursSpecification", dayOfWeek: ["Saturday", "Sunday"], opens: "10:00", closes: "23:00" },
     ],
+    ...gemeinsam,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Gasthaus zur Börse Celle",
-    description:
-      "Traditionelle deutsche Küche, gemütliches Gästehaus und herzliche Gastfreundschaft in Celle, Niedersachsen.",
-    images: [OG_IMAGE],
+  {
+    "@context": "https://schema.org",
+    "@type": "BedAndBreakfast",
+    name: "Gästehaus zur Börse",
+    image: `${SITE_URL}/images/rooms/doppelzimmer-gasthaus-zur-boerse-celle.webp`,
+    numberOfRooms: 5,
+    ...gemeinsam,
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  icons: {
-    icon: "/images/logos/logo.svg",
-    shortcut: "/images/logos/logo.svg",
-    apple: "/images/logos/logo.svg",
-  },
-};
-
-const restaurantSchema = {
-  "@context": "https://schema.org",
-  "@type": "Restaurant",
-  "name": "Gasthaus zur Börse",
-  "image": `${SITE_URL}${OG_IMAGE}`,
-  "url": SITE_URL,
-  "telephone": "+49 514 19937973",
-  "email": "gasthauszuerboerse@web.de",
-  "servesCuisine": "German",
-  "priceRange": "€€",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "Hannoversche Heerstraße 132",
-    "addressLocality": "Celle",
-    "postalCode": "29227",
-    "addressRegion": "Niedersachsen",
-    "addressCountry": "DE",
-  },
-  "geo": {
-    "@type": "GeoCoordinates",
-    "latitude": 52.6254,
-    "longitude": 10.0804,
-  },
-};
-
-const bedAndBreakfastSchema = {
-  "@context": "https://schema.org",
-  "@type": "BedAndBreakfast",
-  "name": "Gästehaus zur Börse",
-  "image": `${SITE_URL}${OG_IMAGE}`,
-  "url": SITE_URL,
-  "telephone": "+49 514 19937973",
-  "email": "gasthauszuerboerse@web.de",
-  "numberOfRooms": 5,
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "Hannoversche Heerstraße 132",
-    "addressLocality": "Celle",
-    "postalCode": "29227",
-    "addressRegion": "Niedersachsen",
-    "addressCountry": "DE",
-  },
-  "geo": {
-    "@type": "GeoCoordinates",
-    "latitude": 52.6254,
-    "longitude": 10.0804,
-  },
-};
+];
 
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="de"
-      className={`${playfair.variable} ${diplomata.variable} h-full antialiased`}
-    >
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(restaurantSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(bedAndBreakfastSchema) }}
-        />
-      </head>
-      <body className="min-h-full flex flex-col ">
-        <LenisProvider>
-          <Loader />
-          <Navbar />
-          {children}
-          <Footer />
-        </LenisProvider>
+    <html lang="de" data-scroll-behavior="smooth" className={`${serif.variable} ${sans.variable}`}>
+      <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+        <Scroll />
+        <Navbar />
+        {children}
+        <Footer />
+        <Schnellleiste />
       </body>
     </html>
   );

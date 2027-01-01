@@ -1,191 +1,136 @@
-'use client';
-import { useState } from "react";
-import { MoveRight, Loader2 } from "lucide-react";
+"use client";
 
-// which inquiry type is selected drives what extra fields show
-const inquiryTypes = [
-    { value: "general", label: "Allgemeine Anfrage" },
-    { value: "Catering", label: "Catering" },
-    { value: "Veranstaltung", label: "Veranstaltung / Event" },
-    { value: "Zimmer", label: "Zimmer buchen" },
-];
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Check, Loader2 } from "lucide-react";
+import { haus } from "@/lib/haus";
 
-const inputClass = "w-full bg-transparent border-b-2 border-foreground/20 focus:border-foreground outline-none py-3 text-sm text-black placeholder:text-gray-400 transition-colors duration-200";
-const labelClass = "text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1 block";
+const arten = {
+  tisch: { name: "Tisch", felder: ["datum", "uhrzeit", "personen"] },
+  zimmer: { name: "Zimmer", felder: ["anreise", "abreise", "personen", "zimmerart"] },
+  feier: { name: "Feier", felder: ["datum", "uhrzeit", "personen", "anlass"] },
+  catering: { name: "Catering", felder: ["datum", "uhrzeit", "personen", "ort"] },
+  frage: { name: "Frage", felder: [] },
+};
 
-export default function ContactForm({ defaultType = "general" }) {
-    const [form, setForm] = useState({
-        fullName: '',
-        phone: '',
-        email: '',
-        message: '',
-        type: defaultType,
-        preferredDate: '',
-        preferredTime: '',
-        duration: '',
-    });
+const felder = {
+  datum: { label: "Datum", type: "date" },
+  uhrzeit: { label: "Uhrzeit", type: "time" },
+  personen: { label: "Personen", type: "number", min: 1, max: 500, inputMode: "numeric" },
+  anreise: { label: "Anreise", type: "date" },
+  abreise: { label: "Abreise", type: "date" },
+  zimmerart: { label: "Zimmer", auswahl: ["Doppelzimmer", "Einzelzimmer", "Familienzimmer", "Alle fünf Zimmer"] },
+  anlass: { label: "Anlass", type: "text", placeholder: "z. B. Geburtstag", optional: true },
+  ort: { label: "Lieferort", type: "text", placeholder: "Straße und Ort" },
+};
 
-    const [status, setStatus] = useState('idle'); // idle | loading | success | error
+const heute = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-    const isSpecific = form.type !== 'general';
+export default function ContactForm() {
+  const gewuenscht = useSearchParams().get("art");
+  const [art, setArt] = useState(Object.hasOwn(arten, gewuenscht || "") ? gewuenscht : "tisch");
+  const [werte, setWerte] = useState({});
+  const [stand, setStand] = useState("offen");
+  const [meldung, setMeldung] = useState("");
+  const danke = useRef(null);
 
-    const set = (field) => (e) => setForm(prev => ({ ...prev, [field]: e.target.value }));
+  useEffect(() => {
+    if (stand !== "fertig") return;
+    danke.current?.focus({ preventScroll: true });
+    danke.current?.scrollIntoView({ block: "start" });
+  }, [stand]);
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setStatus('loading');
-        try {
-            const res = await fetch('/api/contact', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(form),
-            });
-            const data = await res.json();
-            setStatus(data.success ? 'success' : 'error');
-        } catch {
-            setStatus('error');
-        }
-    };
+  const setze = (name) => (e) => setWerte((w) => ({ ...w, [name]: e.target.value }));
 
-    if (status === 'success') {
-        return (
-            <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
-                <div className="w-14 h-14 rounded-full bg-foreground flex items-center justify-center">
-                    <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                </div>
-                <h3 className="text-2xl font-bold font-playfair text-black">Vielen Dank!</h3>
-                <p className="text-gray-600 text-sm max-w-sm">
-                    Ihre Nachricht wurde erfolgreich gesendet. Wir melden uns so schnell wie möglich bei Ihnen.
-                </p>
-            </div>
-        );
+  const senden = async (e) => {
+    e.preventDefault();
+    if (stand === "sendet") return;
+    if (art === "zimmer" && werte.abreise <= werte.anreise) {
+      setMeldung("Die Abreise muss nach der Anreise liegen.");
+      return;
     }
+    setStand("sendet");
+    setMeldung("");
+    const angaben = Object.fromEntries(["name", "telefon", "email", "nachricht", "zusatz", ...arten[art].felder].map((n) => [n, werte[n] || ""]));
+    try {
+      const antwort = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ art, ...angaben }),
+      });
+      const daten = await antwort.json().catch(() => ({}));
+      if (!antwort.ok || !daten.success) throw new Error(daten.error || "");
+      setStand("fertig");
+    } catch (fehler) {
+      setMeldung(`${fehler.message && fehler.name !== "TypeError" ? fehler.message : "Das hat leider nicht geklappt."} Sie erreichen uns auch unter ${haus.telefon}.`);
+      setStand("offen");
+    }
+  };
 
+  if (stand === "fertig")
     return (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-8">
-
-            {/* inquiry type selector */}
-            <div>
-                <label className={labelClass}>Art der Anfrage</label>
-                <div className="flex flex-wrap gap-2 mt-2">
-                    {inquiryTypes.map(t => (
-                        <button
-                            key={t.value}
-                            type="button"
-                            onClick={() => setForm(prev => ({ ...prev, type: t.value }))}
-                            className={`px-4 py-2 text-xs font-semibold rounded-full border-2 transition-all duration-200 ${
-                                form.type === t.value
-                                    ? 'bg-foreground text-white border-foreground'
-                                    : 'bg-transparent text-foreground border-foreground/30 hover:border-foreground'
-                            }`}
-                        >
-                            {t.label}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            {/* base fields — always shown */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                <div>
-                    <label className={labelClass}>Vollständiger Name *</label>
-                    <input
-                        type="text"
-                        required
-                        placeholder="Max Mustermann"
-                        value={form.fullName}
-                        onChange={set('fullName')}
-                        className={inputClass}
-                    />
-                </div>
-                <div>
-                    <label className={labelClass}>Telefon *</label>
-                    <input
-                        type="tel"
-                        required
-                        placeholder="+49 xxx xxxxxxx"
-                        value={form.phone}
-                        onChange={set('phone')}
-                        className={inputClass}
-                    />
-                </div>
-            </div>
-
-            <div>
-                <label className={labelClass}>E-Mail <span className="text-gray-400 normal-case tracking-normal font-normal">(optional)</span></label>
-                <input
-                    type="email"
-                    placeholder="max@example.de"
-                    value={form.email}
-                    onChange={set('email')}
-                    className={inputClass}
-                />
-            </div>
-
-            {/* extra fields for specific inquiries */}
-            {isSpecific && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-                    <div>
-                        <label className={labelClass}>Wunschdatum</label>
-                        <input
-                            type="date"
-                            value={form.preferredDate}
-                            onChange={set('preferredDate')}
-                            className={inputClass}
-                        />
-                    </div>
-                    <div>
-                        <label className={labelClass}>Uhrzeit</label>
-                        <input
-                            type="time"
-                            value={form.preferredTime}
-                            onChange={set('preferredTime')}
-                            className={inputClass}
-                        />
-                    </div>
-                    <div>
-                        <label className={labelClass}>Dauer (Stunden / Tage)</label>
-                        <input
-                            type="text"
-                            placeholder="z.B. 4 Stunden"
-                            value={form.duration}
-                            onChange={set('duration')}
-                            className={inputClass}
-                        />
-                    </div>
-                </div>
-            )}
-
-            <div>
-                <label className={labelClass}>Nachricht <span className="text-gray-400 normal-case tracking-normal font-normal">(optional)</span></label>
-                <textarea
-                    rows={4}
-                    placeholder="Ihre Nachricht..."
-                    value={form.message}
-                    onChange={set('message')}
-                    className={`${inputClass} resize-none`}
-                />
-            </div>
-
-            {status === 'error' && (
-                <p className="text-red-500 text-sm">
-                    Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut oder rufen Sie uns an.
-                </p>
-            )}
-
-            <button
-                type="submit"
-                disabled={status === 'loading'}
-                className="inline-flex items-center gap-2 border-2 border-foreground text-foreground hover:bg-foreground hover:text-white px-6 py-3 text-sm font-semibold transition-all duration-300 w-fit disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-                {status === 'loading' ? (
-                    <>Wird gesendet <Loader2 className="w-4 h-4 animate-spin" /></>
-                ) : (
-                    <>Nachricht senden <MoveRight className="w-4 h-4" /></>
-                )}
-            </button>
-        </form>
+      <div ref={danke} tabIndex={-1} role="status" className="scroll-mt-10 animate-klar self-start outline-none bg-gelb p-8 lg:p-14">
+        <span className="grid size-16 place-items-center bg-wein text-white"><Check size={34} strokeWidth={3} aria-hidden="true" /></span>
+        <h2 className="mt-7 text-4xl lg:text-5xl">Vielen Dank, {werte.name}</h2>
+        <p className="mt-5 max-w-lg text-xl leading-relaxed">
+          Ihre Nachricht ist bei uns. Wir melden uns unter <b>{werte.telefon}</b>{art === "frage" ? "." : ". Fest gebucht ist erst, wenn wir es Ihnen bestätigt haben."}
+        </p>
+        <Link href="/speisekarte" className="knopf knopf-linie mt-8">Zur Speisekarte</Link>
+      </div>
     );
+
+  const feld = (name, { label, auswahl, optional, ...rest }, breit = "") => (
+    <label key={name} className={`block ${breit}`}>
+      <span className="mb-2 block font-bold">{label}{optional && <span className="font-normal text-lese"> (freiwillig)</span>}</span>
+      {auswahl ? (
+        <select name={name} required={!optional} value={werte[name] || ""} onChange={setze(name)} className="feld">
+          <option value="" disabled>Bitte wählen</option>
+          {auswahl.map((w) => <option key={w}>{w}</option>)}
+        </select>
+      ) : (
+        <input name={name} required={!optional} value={werte[name] || ""} onChange={setze(name)} maxLength={120} className="feld" {...rest} {...(rest.type === "date" && { min: name === "abreise" && werte.anreise ? werte.anreise : heute(), suppressHydrationWarning: true })} />
+      )}
+    </label>
+  );
+
+  return (
+    <form onSubmit={senden} className="self-start">
+      <fieldset>
+        <legend className="mb-3 font-bold">Worum geht es?</legend>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+          {Object.entries(arten).map(([key, { name }]) => (
+            <label key={key} className={`flex min-h-14 cursor-pointer items-center justify-center border-2 px-3 text-center font-bold transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-wein ${art === key ? "border-wein bg-wein text-white" : "border-[#cdbf9f] bg-white hover:border-balken"} ${key === "frage" ? "max-sm:col-span-2" : ""}`}>
+              <input type="radio" name="art" value={key} checked={art === key} onChange={() => { setArt(key); setMeldung(""); }} className="sr-only" />
+              {name}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      {arten[art].felder.length > 0 && (
+        <div key={art} className={`mt-8 grid animate-klar grid-cols-2 gap-x-4 gap-y-6 ${arten[art].felder.length === 3 ? "sm:grid-cols-3" : ""}`}>
+          {arten[art].felder.map((name) => feld(name, felder[name], arten[art].felder.length === 3 && name === "personen" ? "col-span-2 sm:col-span-1" : ""))}
+        </div>
+      )}
+
+      <div className="mt-8 grid gap-x-4 gap-y-6 sm:grid-cols-2">
+        {feld("name", { label: "Ihr Name", type: "text", autoComplete: "name" })}
+        {feld("telefon", { label: "Telefon", type: "tel", autoComplete: "tel", placeholder: "Für unsere Bestätigung" })}
+        {feld("email", { label: "E-Mail", type: "email", autoComplete: "email", optional: true }, "sm:col-span-2")}
+        <label className="block sm:col-span-2">
+          <span className="mb-2 block font-bold">{art === "frage" ? "Ihre Frage" : <>Nachricht <span className="font-normal text-lese">(freiwillig)</span></>}</span>
+          <textarea name="nachricht" rows={4} maxLength={2000} required={art === "frage"} value={werte.nachricht || ""} onChange={setze("nachricht")} className="feld resize-y" />
+        </label>
+        <label className="absolute -left-[9999px]" aria-hidden="true">Bitte leer lassen<input name="zusatz" tabIndex={-1} autoComplete="off" value={werte.zusatz || ""} onChange={setze("zusatz")} /></label>
+      </div>
+
+      {meldung && <p role="alert" className="mt-6 border-l-4 border-[#b3261e] bg-[#fbe9e6] px-5 py-4 font-semibold text-[#8a1c16]">{meldung}</p>}
+
+      <button type="submit" disabled={stand === "sendet"} className="knopf knopf-wein mt-8 w-full sm:w-auto sm:min-w-64">
+        {stand === "sendet" ? <><Loader2 size={21} className="animate-spin" aria-hidden="true" /> Wird gesendet</> : "Anfrage senden"}
+      </button>
+      <p className="mt-5 max-w-xl text-base text-lese">Wir nutzen Ihre Angaben nur, um Ihnen zu antworten. Mehr dazu in der <Link href="/datenschutz" className="verweis">Datenschutzerklärung</Link>.</p>
+    </form>
+  );
 }

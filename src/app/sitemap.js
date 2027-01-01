@@ -1,20 +1,13 @@
-const SITE_URL = "https://gasthauszurboerse.de";
+import { SITE_URL } from "@/lib/haus";
+
+const seiten = [
+  ["/", 1, "weekly"],
+  ["/speisekarte", 0.9, "weekly"],
+  ["/kontakt", 0.8, "monthly"],
+  ["/impressum", 0.3, "yearly"],
+  ["/datenschutz", 0.3, "yearly"],
+];
 
 export default function sitemap() {
-  const now = new Date();
-
-  const routes = [
-    { path: "/", priority: 1.0, changeFrequency: "weekly" },
-    { path: "/speisekarte", priority: 0.9, changeFrequency: "weekly" },
-    { path: "/kontakt", priority: 0.8, changeFrequency: "monthly" },
-    { path: "/impressum", priority: 0.3, changeFrequency: "yearly" },
-    { path: "/datenschutz", priority: 0.3, changeFrequency: "yearly" },
-  ];
-
-  return routes.map((route) => ({
-    url: `${SITE_URL}${route.path}`,
-    lastModified: now,
-    changeFrequency: route.changeFrequency,
-    priority: route.priority,
-  }));
+  return seiten.map(([path, priority, changeFrequency]) => ({ url: `${SITE_URL}${path === "/" ? "" : path}`, lastModified: new Date(), changeFrequency, priority }));
 }

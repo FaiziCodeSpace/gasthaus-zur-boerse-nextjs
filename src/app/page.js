@@ -1,50 +1,31 @@
-// Home page
-import Events from "@/components/home/Events";
-import Guesthouse from "@/components/home/Guesthouse";
-import { Hero } from "@/components/home/Hero";
-import Rooms from "@/components/home/Rooms";
-import SeasonalDishes from "@/components/home/SeasonalDishes";
-import Services from "@/components/home/Services";
-import SignatureDishes from "@/components/home/SignatureDishes";
-import Welcome from "@/components/home/Welcome";
-import ScrollOnMount from "@/components/layout/ScrollOnMount";
+import Hero from "@/components/home/Hero";
+import Haus from "@/components/home/Haus";
+import Kueche from "@/components/home/Kueche";
+import Saison from "@/components/home/Saison";
+import Zimmer from "@/components/home/Zimmer";
+import Feiern from "@/components/home/Feiern";
+import Besuch from "@/components/home/Besuch";
+
+export const revalidate = 21600;
 
 export const metadata = {
-  title: "Startseite",
+  title: { absolute: "Gasthaus zur Börse Celle | Restaurant & Gästehaus" },
   description:
-    "Willkommen im Gasthaus zur Börse in Celle, Niedersachsen — traditionelle deutsche Küche, saisonale Spezialitäten und ein gemütliches Gästehaus mit 5 Zimmern in zentraler Lage.",
-  keywords: [
-    "Gasthaus zur Börse",
-    "Restaurant Celle",
-    "Deutsche Küche Celle",
-    "Gästehaus Celle",
-    "Niedersachsen Gasthaus",
-  ],
-  alternates: {
-    canonical: "https://gasthauszurboerse.de",
-  },
-  openGraph: {
-    title: "Gasthaus zur Börse Celle | Restaurant & Gästehaus in Celle",
-    description:
-      "Traditionelle deutsche Küche, saisonale Spezialitäten und ein gemütliches Gästehaus mit 5 Zimmern in Celle, Niedersachsen.",
-    url: "https://gasthauszurboerse.de",
-    locale: "de_DE",
-    siteName: "Gasthaus zur Börse Celle",
-  },
+    "Gasthaus zur Börse in Celle: deutsche Küche, Fleisch vom Grill, saisonale Gerichte und fünf Gästezimmer. Tisch reservieren: 05141 9937973.",
+  alternates: { canonical: "/" },
 };
 
 export default function Home() {
+  const monat = Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Berlin", month: "numeric" }).format(new Date())) - 1;
   return (
-    <>
-      <ScrollOnMount />
+    <main>
       <Hero />
-      <Welcome />
-      <Events />
-      <SignatureDishes />
-      <SeasonalDishes />
-      <Guesthouse />
-      <Rooms />
-      <Services />
-    </>
+      <Haus />
+      <Kueche />
+      <Saison monat={monat} />
+      <Zimmer />
+      <Feiern />
+      <Besuch />
+    </main>
   );
 }

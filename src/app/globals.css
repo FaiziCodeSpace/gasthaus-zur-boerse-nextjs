@@ -1,30 +1,105 @@
 @import "tailwindcss";
 
-:root {
-  --background: #FFE4CB;
-  --foreground: #C39A72;
-  --color-text: #000000;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-playfair: var(--font-playfair);
-  --font-diplomata: var(--font-diplomata);
-}
-
-@theme {
-    --breakpoint-xs: 375px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #FFE4CB;
-    --foreground: #C39A72;
+@custom-variant breit {
+  @media (min-width: 64rem) or ((min-width: 35rem) and (orientation: landscape)) {
+    @slot;
   }
 }
 
-body {
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --font-serif: var(--font-haus), Georgia, serif;
+  --font-sans: var(--font-lesen), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  --breakpoint-xs: 375px;
+
+  --color-gelb: #efd27a;
+  --color-gelb-tief: #e3bf58;
+  --color-putz: #fdf8e6;
+  --color-balken: #3a2417;
+  --color-stube: #1c1410;
+  --color-wein: #7c1f27;
+  --color-wein-tief: #621820;
+  --color-lese: #5d4a3c;
+
+  --ease-haus: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-klar: klar 420ms ease-out both;
+  @keyframes klar { from { opacity: 0; } }
+}
+
+@layer base {
+  html { background: var(--color-putz); scroll-padding-top: 4.5rem; -webkit-text-size-adjust: 100%; }
+  body { color: var(--color-balken); font-family: var(--font-sans); font-size: 1.1875rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; line-height: 1.04; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, summary, select { cursor: pointer; }
+  ::selection { background: var(--color-wein); color: #fff; }
+  :focus-visible { outline: 3px solid var(--color-wein); outline-offset: 3px; }
+  .auf-dunkel :focus-visible { outline-color: var(--color-gelb); }
+}
+
+html.lenis, html.lenis body { height: auto; }
+
+@utility rand {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 5.5rem);
+}
+
+@utility bretter {
+  background-color: var(--color-gelb);
+  background-image: repeating-linear-gradient(90deg, rgb(150 104 32 / 0.2) 0 1px, rgb(150 104 32 / 0.07) 1px 5px, rgb(255 246 205 / 0.45) 5px 7px, transparent 7px 62px);
+}
+
+@layer components {
+  .gross { font-size: clamp(2.5rem, 6.2vw, 5.75rem); }
+
+  .knopf {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    min-height: 3.5rem;
+    padding: 0.8rem 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms var(--ease-haus);
+  }
+  .knopf:active { transform: translateY(2px); }
+  .knopf:disabled { opacity: 0.6; }
+  .knopf-wein { background: var(--color-wein); color: #fff; }
+  .knopf-linie { border: 2px solid currentColor; }
+  .knopf-gelb { background: var(--color-gelb); color: var(--color-balken); }
+
+  .verweis { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.28em; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); transition: text-decoration-color 160ms ease; }
+
+  .feld {
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.75rem 1rem;
+    border: 2px solid #cdbf9f;
+    border-radius: 0;
+    background: #fff;
+    font-size: 1.125rem;
+    color: var(--color-balken);
+    transition: border-color 160ms ease;
+  }
+  .feld:focus { outline: none; border-color: var(--color-wein); box-shadow: 0 0 0 3px rgb(124 31 39 / 0.16); }
+  .feld[aria-invalid="true"] { border-color: #b3261e; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .knopf-wein:hover { background: var(--color-wein-tief); }
+  .knopf-gelb:hover { background: #fff; }
+  .knopf-linie:hover { background: var(--color-balken); border-color: var(--color-balken); color: #fff; }
+  .auf-dunkel .knopf-linie:hover { background: #fff; border-color: #fff; color: var(--color-balken); }
+  .verweis:hover { text-decoration-color: currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

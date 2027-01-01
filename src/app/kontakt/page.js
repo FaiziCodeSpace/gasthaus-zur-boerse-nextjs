@@ -1,105 +1,53 @@
+import { Suspense } from "react";
 import ContactForm from "@/components/contact/ContactForm";
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import Karte from "@/components/layout/Karte";
+import { haus } from "@/lib/haus";
 
 export const metadata = {
-    title: "Kontakt",
-    description:
-        "Kontaktieren Sie das Gasthaus zur Börse in Celle für Reservierungen, Catering-Anfragen und allgemeine Fragen. Wir freuen uns auf Ihre Nachricht.",
-    keywords: [
-        "Kontakt Gasthaus zur Börse",
-        "Restaurant Celle Kontakt",
-        "Reservierung Celle",
-        "Gasthaus Celle Anfrage",
-    ],
-    alternates: {
-        canonical: "https://gasthauszurboerse.de/kontakt",
-    },
-    openGraph: {
-        title: "Kontakt | Gasthaus zur Börse Celle",
-        description:
-            "Reservierungen, Catering-Anfragen und allgemeine Fragen an das Gasthaus zur Börse in Celle, Niedersachsen.",
-        url: "https://gasthauszurboerse.de/kontakt",
-        locale: "de_DE",
-        siteName: "Gasthaus zur Börse Celle",
-    },
+  title: "Kontakt & Reservierung",
+  description:
+    "Tisch, Zimmer, Feier oder Catering im Gasthaus zur Börse in Celle anfragen. Telefon 05141 9937973, Hannoversche Heerstraße 132.",
+  alternates: { canonical: "/kontakt" },
+  openGraph: { title: "Kontakt & Reservierung | Gasthaus zur Börse Celle", url: "/kontakt" },
 };
 
 export default function KontaktPage() {
-    return (
-        <main className="w-full bg-background min-h-screen pt-28 pb-16 px-6 sm:px-10 lg:px-25">
+  return (
+    <main>
+      <div className="bretter border-b-2 border-balken">
+        <div className="rand pb-14 pt-36 lg:pb-20 lg:pt-52">
+          <h1 className="text-[clamp(3.2rem,11vw,9rem)] leading-[0.94] tracking-[-0.035em]">Was dürfen wir vorbereiten?</h1>
+          <p className="mt-7 text-xl leading-snug lg:text-2xl">
+            Am schnellsten geht es per Telefon: <a href={haus.telefonLink} className="verweis whitespace-nowrap font-bold tabular-nums">{haus.telefon}</a>
+          </p>
+        </div>
+      </div>
 
-            <div className="mb-12">
-                <h1 className="text-[36px] sm:text-[48px] lg:text-[64px] font-bold font-playfair text-black leading-none">
-                    Kontakt
-                </h1>
-                <p className="text-gray-600 mt-3 text-sm sm:text-base max-w-xl">
-                    Haben Sie Fragen, möchten Sie reservieren oder ein Event planen? Wir freuen uns auf Ihre Nachricht.
-                </p>
-                <hr className="mt-6 border-foreground" />
-            </div>
-
-            <div className="flex flex-col lg:flex-row gap-16">
-
-                {/* left — contact info */}
-                <div className="flex flex-col gap-8 lg:w-[320px] flex-shrink-0">
-                    <div className="flex flex-col gap-6">
-                        <div className="flex items-start gap-4">
-                            <MapPin className="w-5 h-5 flex-shrink-0 mt-0.5 text-foreground" />
-                            <div>
-                                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-1">Adresse</p>
-                                <p className="text-sm text-black">Hannoversche Heerstraße 132</p>
-                                <p className="text-sm text-black">29227 Celle</p>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-4">
-                            <Phone className="w-5 h-5 flex-shrink-0 mt-0.5 text-foreground" />
-                            <div>
-                                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-1">Telefon</p>
-                                <a href="tel:+4951419937973" className="text-sm text-black hover:text-foreground transition-colors">
-                                    +49 514 19937973
-                                </a>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-4">
-                            <Mail className="w-5 h-5 flex-shrink-0 mt-0.5 text-foreground" />
-                            <div>
-                                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-1">E-Mail</p>
-                                <a href="mailto:gasthauszuerboerse@web.de" className="text-sm text-black hover:text-foreground transition-colors">
-                                    gasthauszuerboerse@web.de
-                                </a>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-4">
-                            <Clock className="w-5 h-5 flex-shrink-0 mt-0.5 text-foreground" />
-                            <div>
-                                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-1">Öffnungszeiten</p>
-                                <p className="text-sm text-black">Mo–Fr: 11:00 – 22:00</p>
-                                <p className="text-sm text-black">Sa–So: 10:00 – 23:00</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* map */}
-                    <div className="rounded-xl overflow-hidden h-[200px]">
-                         <iframe
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d730.1137584529033!2d10.06934600925633!3d52.59933653394575!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47b0181efa152303%3A0xbae898037ae9b05c!2sHannoversche%20Heerstra%C3%9Fe%20132%2C%2029227%20Celle-Westercelle%2C%20Germany!5e1!3m2!1sen!2s!4v1782214477706!5m2!1sen!2s"
-                            width="100%"
-                            height="100%"
-                            style={{ border: 0 }}
-                            allowFullScreen
-                            loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
-                            title="Gasthaus zur Börse Celle Standort"
-                        />
-                    </div>
-                </div>
-
-                {/* right — form */}
-                <div className="flex-1">
-                    <ContactForm />
-                </div>
-
-            </div>
-        </main>
-    );
+      <div className="rand grid gap-16 py-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-24 lg:py-28">
+        <Suspense fallback={<div className="min-h-[40rem]" />}>
+          <ContactForm />
+        </Suspense>
+        <aside className="space-y-10 lg:border-l lg:border-balken/15 lg:pl-12">
+          <div>
+            <h2 className="text-3xl">Adresse</h2>
+            <p className="mt-3">{haus.strasse}<br />{haus.ort}</p>
+            <a href={haus.route} target="_blank" rel="noopener noreferrer" className="verweis mt-1 inline-block py-1 font-bold">Route planen</a>
+          </div>
+          <div>
+            <h2 className="text-3xl">Geöffnet</h2>
+            <dl className="mt-3">
+              {haus.zeiten.map(([tage, zeit]) => (
+                <div key={tage} className="mb-2"><dt className="text-lese">{tage}</dt><dd className="font-bold tabular-nums">{zeit}</dd></div>
+              ))}
+            </dl>
+          </div>
+          <div>
+            <h2 className="text-3xl">E-Mail</h2>
+            <a href={`mailto:${haus.email}`} className="verweis mt-3 inline-block break-all">{haus.email}</a>
+          </div>
+          <Karte className="h-80" />
+        </aside>
+      </div>
+    </main>
+  );
 }
